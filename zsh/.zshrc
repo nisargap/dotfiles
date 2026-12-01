@@ -24,20 +24,28 @@ ZSH_THEME=""
 zstyle ':omz:update' mode reminder
 plugins=(git)
 
-source "$ZSH/oh-my-zsh.sh"
+if [[ -f "$ZSH/oh-my-zsh.sh" ]]; then
+  source "$ZSH/oh-my-zsh.sh"
+else
+  autoload -Uz compinit && compinit
+fi
 
 # ---------------------------------------------------------------------------
 # Zim — theme and extra plugins, declared in ~/.zimrc.
+# Skipped if zimfw couldn't be downloaded (e.g. GitHub is unreachable).
 # ---------------------------------------------------------------------------
 ZIM_HOME="$HOME/.zim"
 if [[ ! -e "$ZIM_HOME/zimfw.zsh" ]]; then
-  curl -fsSL --create-dirs -o "$ZIM_HOME/zimfw.zsh" \
-    https://github.com/zimfw/zimfw/releases/latest/download/zimfw.zsh
+  curl -fsSL --connect-timeout 5 --max-time 30 --create-dirs \
+    -o "$ZIM_HOME/zimfw.zsh" \
+    https://github.com/zimfw/zimfw/releases/latest/download/zimfw.zsh 2>/dev/null
 fi
-if [[ ! "$ZIM_HOME/init.zsh" -nt "${ZDOTDIR:-$HOME}/.zimrc" ]]; then
-  source "$ZIM_HOME/zimfw.zsh" init -q
+if [[ -e "$ZIM_HOME/zimfw.zsh" ]]; then
+  if [[ ! "$ZIM_HOME/init.zsh" -nt "${ZDOTDIR:-$HOME}/.zimrc" ]]; then
+    source "$ZIM_HOME/zimfw.zsh" init -q
+  fi
+  [[ -f "$ZIM_HOME/init.zsh" ]] && source "$ZIM_HOME/init.zsh"
 fi
-source "$ZIM_HOME/init.zsh"
 
 # ---------------------------------------------------------------------------
 # Vi mode
@@ -51,10 +59,12 @@ bindkey -v '^S' history-incremental-search-forward
 bindkey -a '/'  history-incremental-search-backward
 bindkey -a '?'  history-incremental-search-forward
 # history-substring-search: type a prefix, then k/j (normal) or Up/Down.
-bindkey -a 'k' history-substring-search-up
-bindkey -a 'j' history-substring-search-down
-bindkey '^[[A' history-substring-search-up
-bindkey '^[[B' history-substring-search-down
+if (( $+widgets[history-substring-search-up] )); then
+  bindkey -a 'k' history-substring-search-up
+  bindkey -a 'j' history-substring-search-down
+  bindkey '^[[A' history-substring-search-up
+  bindkey '^[[B' history-substring-search-down
+fi
 
 # ---------------------------------------------------------------------------
 # History
