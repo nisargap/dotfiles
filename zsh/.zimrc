@@ -1,0 +1,12 @@
+# Zim modules — run `zimfw install` after editing (or `zimfw update` to upgrade).
+# Oh My Zsh owns completion (compinit), so zim's `completion` module is
+# intentionally left out to avoid initializing it twice.
+
+# Theme. Requires a Powerline / Nerd Font in your terminal.
+zmodule bhilburn/powerlevel9k --source powerlevel9k.zsh-theme
+
+# Plugins
+zmodule zsh-users/zsh-autosuggestions
+zmodule zsh-users/zsh-history-substring-search
+# Must be last so it can wrap every other widget.
+zmodule zsh-users/zsh-syntax-highlighting
