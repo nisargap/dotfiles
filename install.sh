@@ -86,7 +86,7 @@ finish() {
 append_once "$HOME/.bashrc" "Added by dotfiles: vi mode" "set -o vi"
 
 missing=()
-for pkg in zsh git curl; do
+for pkg in git curl; do
   command -v "$pkg" >/dev/null || missing+=("$pkg")
 done
 if (( ${#missing[@]} )); then
@@ -94,8 +94,18 @@ if (( ${#missing[@]} )); then
   install_packages "${missing[@]}" || true
 fi
 
+# zsh comes from zsh-bin (https://github.com/romkatv/zsh-bin), a static build
+# installed into ~/.local. Flags keep the installer from prompting.
+export PATH="$HOME/.local/bin:$PATH"
 if ! command -v zsh >/dev/null; then
-  warn "zsh unavailable; only bash vi mode was configured. Add zsh to the workspace image for the full setup."
+  echo "Installing zsh (zsh-bin) into ~/.local..."
+  sh -c "$(curl -fsSL https://raw.githubusercontent.com/romkatv/zsh-bin/master/install)" \
+    -- -q -d "$HOME/.local" -e no </dev/null ||
+    warn "zsh-bin install failed (github.com unreachable?)"
+fi
+
+if ! command -v zsh >/dev/null; then
+  warn "zsh unavailable; only bash vi mode was configured."
   finish
 fi
 
@@ -137,8 +147,9 @@ if [[ "$(basename "${SHELL:-}")" != "zsh" ]]; then
   if can_root && as_root chsh -s "$ZSH_BIN" "$(id -un)" 2>/dev/null; then
     echo "login shell set to $ZSH_BIN"
   else
+    # Absolute path: ~/.local/bin may not be on bash's PATH.
     append_once "$HOME/.bashrc" "Added by dotfiles: hand interactive bash sessions to zsh" \
-      '[[ $- == *i* ]] && command -v zsh >/dev/null && exec zsh -l'
+      "[[ \$- == *i* && -x $ZSH_BIN ]] && exec $ZSH_BIN -l"
   fi
 fi
 
