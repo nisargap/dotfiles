@@ -42,7 +42,7 @@ source "$ZIM_HOME/init.zsh"
 # ---------------------------------------------------------------------------
 # Vi mode
 # ---------------------------------------------------------------------------
-[[ -o zle ]] && set -o vi
+set -o vi
 KEYTIMEOUT=1                                   # fast <Esc> into normal mode
 bindkey -v '^?' backward-delete-char           # backspace past insert point
 bindkey -v '^H' backward-delete-char

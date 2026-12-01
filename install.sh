@@ -62,8 +62,15 @@ fi
 link "$DOTFILES/zsh/.zshrc" "$HOME/.zshrc"
 link "$DOTFILES/zsh/.zimrc" "$HOME/.zimrc"
 
-# Downloads zimfw.zsh on first run and installs modules from ~/.zimrc.
-zsh -ic 'zimfw install -q' || true
+# Install zim modules from ~/.zimrc. Runs in a plain zsh (no ~/.zshrc) because
+# zimfw copies the caller's options into its workers, and vi mode can't be set
+# there without a terminal.
+export ZIM_HOME="$HOME/.zim"
+if [[ ! -e "$ZIM_HOME/zimfw.zsh" ]]; then
+  curl -fsSL --create-dirs -o "$ZIM_HOME/zimfw.zsh" \
+    https://github.com/zimfw/zimfw/releases/latest/download/zimfw.zsh
+fi
+zsh -c 'source "$ZIM_HOME/zimfw.zsh" install -q'
 
 # Make zsh the login shell. In containers (e.g. Coder workspaces) chsh may be
 # unavailable, so fall back to handing off from bash.
